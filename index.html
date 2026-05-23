@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sales & Revenue Analytics Intelligence Dashboard</title>
+    <meta name="description" content="An interactive, modern dashboard to analyze sales KPIs, track revenue trends, visualize geographic and categorical breakdown, and generate business insights from your CSV/Excel transactions." />
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <div class="dashboard-container">
+      
+      <!-- SIDEBAR: Controls & Filters -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <div class="logo-area">
+            <span class="logo-icon"><i data-lucide="trending-up"></i></span>
+            <div>
+              <h1 class="logo-title">SalesPulse</h1>
+              <span class="logo-subtitle">Revenue Analytics</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Uploader Section -->
+        <div class="sidebar-section">
+          <h2 class="section-title">Data Source</h2>
+          <div class="upload-zone" id="upload-zone">
+            <i data-lucide="upload" class="upload-icon"></i>
+            <p class="upload-text">Drag & drop CSV or Excel</p>
+            <span class="upload-or">or</span>
+            <button class="btn btn-secondary btn-sm" id="btn-browse-file">Browse File</button>
+            <input type="file" id="file-input" accept=".csv,.xlsx,.xls" class="hidden" />
+          </div>
+          
+          <div class="dataset-actions">
+            <button class="btn btn-primary btn-full" id="btn-load-sample">
+              <i data-lucide="refresh-cw"></i> Load Sample Data
+            </button>
+            <button class="btn btn-outline btn-full btn-sm" id="btn-download-template">
+              <i data-lucide="download"></i> Download CSV Template
+            </button>
+          </div>
+          <div class="file-info hidden" id="file-info-box">
+            <div class="file-info-details">
+              <span class="file-name" id="loaded-file-name">sales_jan_june.csv</span>
+              <span class="file-size" id="loaded-file-size">148 KB</span>
+            </div>
+            <button class="btn-clear" id="btn-remove-file" title="Clear uploaded file">&times;</button>
+          </div>
+        </div>
+
+        <!-- Filters Section -->
+        <div class="sidebar-section">
+          <div class="section-header-row">
+            <h2 class="section-title">Filters & Slicers</h2>
+            <button class="btn-text-action" id="btn-reset-filters">Reset All</button>
+          </div>
+
+          <!-- Date Range Picker -->
+          <div class="filter-group">
+            <label class="filter-label">Date Range</label>
+            <div class="date-range-inputs">
+              <div class="date-input-wrapper">
+                <span class="date-input-tag">Start</span>
+                <input type="date" id="filter-start-date" />
+              </div>
+              <div class="date-input-wrapper">
+                <span class="date-input-tag">End</span>
+                <input type="date" id="filter-end-date" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Category Slicer -->
+          <div class="filter-group">
+            <label class="filter-label">Categories</label>
+            <div class="checkbox-list" id="filter-categories-list">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Region Slicer -->
+          <div class="filter-group">
+            <label class="filter-label">Regions</label>
+            <div class="checkbox-list" id="filter-regions-list">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+        
+        <div class="sidebar-footer">
+          <p>&copy; 2026 SalesPulse Analytics</p>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT AREA -->
+      <main class="main-content">
+        <!-- HEADER -->
+        <header class="main-header">
+          <div class="header-left">
+            <h2 class="header-title">Executive Performance Dashboard</h2>
+            <p class="header-subtitle" id="data-period-summary">Showing insights from sample business dataset</p>
+          </div>
+          <div class="header-right">
+            <button class="theme-toggle" id="theme-toggle-btn" title="Toggle theme">
+              <i data-lucide="sun" class="sun-icon"></i>
+              <i data-lucide="moon" class="moon-icon"></i>
+            </button>
+            <div class="user-profile">
+              <div class="avatar">AH</div>
+              <span class="username">Analyst View</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- KPI GRID -->
+        <section class="kpi-grid">
+          <!-- CARD 1: Revenue -->
+          <div class="kpi-card" id="kpi-revenue-card">
+            <div class="kpi-icon-row">
+              <span class="kpi-icon icon-revenue"><i data-lucide="dollar-sign"></i></span>
+              <span class="kpi-trend" id="kpi-revenue-trend">+0.0%</span>
+            </div>
+            <div class="kpi-meta">
+              <span class="kpi-label">Total Revenue</span>
+              <h3 class="kpi-value" id="kpi-revenue-val">$0.00</h3>
+            </div>
+            <div class="kpi-sparkline-container">
+              <canvas id="sparkline-revenue" height="40"></canvas>
+            </div>
+          </div>
+
+          <!-- CARD 2: Profit -->
+          <div class="kpi-card" id="kpi-profit-card">
+            <div class="kpi-icon-row">
+              <span class="kpi-icon icon-profit"><i data-lucide="award"></i></span>
+              <span class="kpi-trend" id="kpi-profit-trend">+0.0%</span>
+            </div>
+            <div class="kpi-meta">
+              <span class="kpi-label">Net Profit</span>
+              <h3 class="kpi-value" id="kpi-profit-val">$0.00</h3>
+            </div>
+            <div class="kpi-sparkline-container">
+              <canvas id="sparkline-profit" height="40"></canvas>
+            </div>
+          </div>
+
+          <!-- CARD 3: Gross Margin -->
+          <div class="kpi-card" id="kpi-margin-card">
+            <div class="kpi-icon-row">
+              <span class="kpi-icon icon-margin"><i data-lucide="percent"></i></span>
+              <span class="kpi-trend" id="kpi-margin-trend">+0.0%</span>
+            </div>
+            <div class="kpi-meta">
+              <span class="kpi-label">Average Margin</span>
+              <h3 class="kpi-value" id="kpi-margin-val">0.0%</h3>
+            </div>
+            <div class="kpi-sparkline-container">
+              <canvas id="sparkline-margin" height="40"></canvas>
+            </div>
+          </div>
+
+          <!-- CARD 4: Orders -->
+          <div class="kpi-card" id="kpi-orders-card">
+            <div class="kpi-icon-row">
+              <span class="kpi-icon icon-orders"><i data-lucide="shopping-cart"></i></span>
+              <span class="kpi-trend" id="kpi-orders-trend">+0.0%</span>
+            </div>
+            <div class="kpi-meta">
+              <span class="kpi-label">Transactions</span>
+              <h3 class="kpi-value" id="kpi-orders-val">0</h3>
+            </div>
+            <div class="kpi-sparkline-container">
+              <canvas id="sparkline-orders" height="40"></canvas>
+            </div>
+          </div>
+
+          <!-- CARD 5: AOV -->
+          <div class="kpi-card" id="kpi-aov-card">
+            <div class="kpi-icon-row">
+              <span class="kpi-icon icon-aov"><i data-lucide="credit-card"></i></span>
+              <span class="kpi-trend" id="kpi-aov-trend">+0.0%</span>
+            </div>
+            <div class="kpi-meta">
+              <span class="kpi-label">Avg Order Value</span>
+              <h3 class="kpi-value" id="kpi-aov-val">$0.00</h3>
+            </div>
+            <div class="kpi-sparkline-container">
+              <canvas id="sparkline-aov" height="40"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- CHARTS GRID ROW 1: Trend Analysis -->
+        <section class="charts-row charts-row-main">
+          <div class="chart-container-card card-full">
+            <div class="chart-header">
+              <div class="chart-header-title">
+                <h4>Revenue & Profit Trends</h4>
+                <p>Performance timeline of gross revenue against net profitability</p>
+              </div>
+              <div class="chart-controls">
+                <div class="segmented-control" id="trend-time-segment">
+                  <button class="segmented-btn" data-period="daily">Daily</button>
+                  <button class="segmented-btn" data-period="weekly">Weekly</button>
+                  <button class="segmented-btn active" data-period="monthly">Monthly</button>
+                </div>
+                <div class="segmented-control" id="trend-type-segment">
+                  <button class="segmented-btn active" data-chart="line">Line</button>
+                  <button class="segmented-btn" data-chart="bar">Bar</button>
+                </div>
+              </div>
+            </div>
+            <div class="chart-canvas-wrapper main-chart-wrapper">
+              <canvas id="chart-revenue-trend"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- CHARTS GRID ROW 2: Category and Regional breakdown -->
+        <section class="charts-row grid-2-col">
+          <div class="chart-container-card">
+            <div class="chart-header">
+              <div class="chart-header-title">
+                <h4>Revenue by Category</h4>
+                <p>Distribution of sales across product departments</p>
+              </div>
+            </div>
+            <div class="chart-canvas-wrapper medium-chart-wrapper">
+              <canvas id="chart-category-pie"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-container-card">
+            <div class="chart-header">
+              <div class="chart-header-title">
+                <h4>Regional Sales Distribution</h4>
+                <p>Geographic breakdown of total revenue</p>
+              </div>
+            </div>
+            <div class="chart-canvas-wrapper medium-chart-wrapper">
+              <canvas id="chart-region-bar"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- CHARTS GRID ROW 3: Top Products and Payment Methods -->
+        <section class="charts-row grid-2-col">
+          <div class="chart-container-card">
+            <div class="chart-header">
+              <div class="chart-header-title">
+                <h4>Top Performing Products</h4>
+                <p>Top 5 products ranked by revenue contribution</p>
+              </div>
+            </div>
+            <div class="chart-canvas-wrapper medium-chart-wrapper">
+              <canvas id="chart-products-bar"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-container-card">
+            <div class="chart-header">
+              <div class="chart-header-title">
+                <h4>Payment Method Mix</h4>
+                <p>Customer checkout payment preferences</p>
+              </div>
+            </div>
+            <div class="chart-canvas-wrapper medium-chart-wrapper">
+              <canvas id="chart-payment-polar"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- AI INSIGHTS PANEL -->
+        <section class="insights-section">
+          <div class="insights-header">
+            <span class="insights-header-icon"><i data-lucide="award"></i></span>
+            <div>
+              <h4>SalesPulse AI Business Insights</h4>
+              <p>Automated data mining suggestions based on currently filtered records</p>
+            </div>
+          </div>
+          <div class="insights-grid" id="insights-container">
+            <!-- Dynamic insights cards populated here -->
+          </div>
+        </section>
+
+        <!-- TABLE SECTION: Raw Transactions -->
+        <section class="table-section-card">
+          <div class="table-header">
+            <div class="table-header-title">
+              <h4>Detailed Transactions</h4>
+              <p id="table-total-count">Showing 0 of 0 records</p>
+            </div>
+            <div class="table-actions">
+              <div class="search-box">
+                <i data-lucide="search" class="search-icon"></i>
+                <input type="text" id="table-search" placeholder="Search orders, products, regions..." />
+              </div>
+              <button class="btn btn-outline" id="btn-export-csv">
+                <i data-lucide="download"></i> Export Filtered CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="data-table" id="transactions-table">
+              <thead>
+                <tr>
+                  <th data-sort="Order ID">Order ID <span class="sort-icon">&uarr;&darr;</span></th>
+                  <th data-sort="Order Date">Date <span class="sort-icon">&uarr;&darr;</span></th>
+                  <th data-sort="Product Name">Product <span class="sort-icon">&uarr;&darr;</span></th>
+                  <th data-sort="Category">Category <span class="sort-icon">&uarr;&darr;</span></th>
+                  <th data-sort="Quantity">Quantity <span class="sort-icon">&uarr;&darr;</span></th>
+                  <th data-sort="Revenue">Revenue <span class="sort-icon">&uarr;&darr;</span></th>
+                  <th data-sort="Profit">Profit <span class="sort-icon">&uarr;&darr;</span></th>
+                  <th data-sort="Region">Region <span class="sort-icon">&uarr;&darr;</span></th>
+                </tr>
+              </thead>
+              <tbody id="table-body">
+                <!-- Dynamically populated rows -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <div class="table-pagination">
+            <div class="pagination-size">
+              <span>Rows per page:</span>
+              <select id="pagination-size-select">
+                <option value="10">10</option>
+                <option value="25" selected>25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+            </div>
+            <div class="pagination-controls">
+              <button class="btn-pagination" id="btn-prev-page" title="Previous Page">
+                <i data-lucide="chevron-left"></i>
+              </button>
+              <span class="pagination-info" id="pagination-info-text">Page 1 of 1</span>
+              <button class="btn-pagination" id="btn-next-page" title="Next Page">
+                <i data-lucide="chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+    </div>
+
+    <!-- Main JavaScript App module -->
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
